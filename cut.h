@@ -31,7 +31,7 @@
 } while (0)
 
 // Intializes a dynamic array.
-#define da_init(da) da_reserve(da, DA_DEFAULT_CAP);
+#define da_init(da) da_reserve(da, DA_DEFAULT_CAP)
 
 // Free a dynamic array.
 #define da_free(da) do { \
@@ -503,12 +503,12 @@ void cut_unit_init(CutUnit *unit, const char *name, CutUnitKind kind);
 // Collect variadic list of strings into a list.
 void _cut_make_sv_list(SVList *sl, ...);
 
-#define cut_unit_sources(unit, ...)  _cut_make_sv_list(&(unit)->sources,  __VA_OPT__(__VA_ARGS__,) NULL);
-#define cut_unit_includes(unit, ...) _cut_make_sv_list(&(unit)->includes, __VA_OPT__(__VA_ARGS__,) NULL);
-#define cut_unit_flags(unit, ...)    _cut_make_sv_list(&(unit)->flags,    __VA_OPT__(__VA_ARGS__,) NULL);
-#define cut_unit_defines(unit, ...)  _cut_make_sv_list(&(unit)->defines,  __VA_OPT__(__VA_ARGS__,) NULL);
-#define cut_unit_libs(unit, ...)     _cut_make_sv_list(&(unit)->libs,     __VA_OPT__(__VA_ARGS__,) NULL);
-#define cut_unit_lib_dirs(unit, ...) _cut_make_sv_list(&(unit)->lib_dirs, __VA_OPT__(__VA_ARGS__,) NULL);
+#define cut_unit_sources(unit, ...)  _cut_make_sv_list(&(unit)->sources,  __VA_OPT__(__VA_ARGS__,) NULL)
+#define cut_unit_includes(unit, ...) _cut_make_sv_list(&(unit)->includes, __VA_OPT__(__VA_ARGS__,) NULL)
+#define cut_unit_flags(unit, ...)    _cut_make_sv_list(&(unit)->flags,    __VA_OPT__(__VA_ARGS__,) NULL)
+#define cut_unit_defines(unit, ...)  _cut_make_sv_list(&(unit)->defines,  __VA_OPT__(__VA_ARGS__,) NULL)
+#define cut_unit_libs(unit, ...)     _cut_make_sv_list(&(unit)->libs,     __VA_OPT__(__VA_ARGS__,) NULL)
+#define cut_unit_lib_dirs(unit, ...) _cut_make_sv_list(&(unit)->lib_dirs, __VA_OPT__(__VA_ARGS__,) NULL)
 
 #define cut_unit_out_name(unit, name) do { \
     (unit)->out_name = SV(name); \
@@ -552,7 +552,7 @@ void cut_build_init_opt(StringView file, CutBuilderOpt opt);
 
 // Define all units / targets for the build.
 void _cut_build_add(CutUnit *first, ...);
-#define cut_build_add(first, ...) _cut_build_add(first, __VA_OPT__(__VA_ARGS__,) NULL);
+#define cut_build_add(first, ...) _cut_build_add(first, __VA_OPT__(__VA_ARGS__,) NULL)
 
 // Run build.
 int cut_build_run(int argc, char **argv);

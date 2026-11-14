@@ -633,7 +633,8 @@ typedef enum
 
 typedef struct
 {
-    String *msg;
+    StringView flag_name;
+    StringView msg;
     CutFPStatus status;
 } CutFPResult;
 
@@ -1380,6 +1381,9 @@ void cut_test_run_opt(TestRunOpt opt)
 
     fprintf(opt.fdout, "\nTotal: %zu, passed: %zu, failed: %zu\n", 
             test_ran, test_ran-test_failed, test_failed);
+
+    da_free(&test_logs);
+    da_free(&cut_dev_logs);
 }
 
 #endif // CUT_NO_TESTING
@@ -1948,25 +1952,23 @@ static FlagShape flag_shape(StringView s)
 
 static CutFPResult fp_ok(void)
 {
-    return (CutFPResult){.msg=NULL, .status=CUT_FP_OK};
+    return (CutFPResult){.status=CUT_FP_OK};
 }
 
-static CutFPResult fp_error(CutFPStatus s, CutFlag f, StringView v)
+static CutFPResult fp_error(CutFPStatus s, CutFlag f)
 {
     CutFPResult r = {0};
     r.status = s;
-    r.msg = malloc(sizeof(String));
-    str_init(r.msg);
+    r.flag_name = f.long_name;
 
     switch (s)
     {
         case CUT_FP_MISSING_VALUE:
-            str_appendf(r.msg, "missing value for flag '"SV_FMT"'", SV_ARG(f.long_name));
+            r.msg = SV("Missing value");
             break;
 
         case CUT_FP_INVALID_VALUE:
-            str_appendf(r.msg, "invalid value for flag '"SV_FMT"': "SV_FMT, 
-                    SV_ARG(f.long_name), SV_ARG(v));
+            r.msg = SV("Invalid value");
             break;
 
         default:
@@ -2090,16 +2092,16 @@ CutFPResult cut_fp_parse(CutFlagParser *fp, int argc, char **argv, SVList *out)
                     {
                         if (flag.kind == CUT_FLAG_INT && is_short)
                             break;
-                        return fp_error(CUT_FP_MISSING_VALUE, flag, val_str);
+                        return fp_error(CUT_FP_MISSING_VALUE, flag);
                     }
                     break;
 
                 case FLAG_SEP:
-                    return fp_error(CUT_FP_INVALID_VALUE, flag, val_str);
+                    return fp_error(CUT_FP_INVALID_VALUE, flag);
 
                 case FLAG_LONG:
                     if (flag_find_by_name(fp, sv_slice(val_str, .from=2), NULL))
-                        return fp_error(CUT_FP_MISSING_VALUE, flag, val_str);
+                        return fp_error(CUT_FP_MISSING_VALUE, flag);
                     break;
 
                 case FLAG_NONE:
@@ -2110,7 +2112,7 @@ CutFPResult cut_fp_parse(CutFlagParser *fp, int argc, char **argv, SVList *out)
         if (flag.kind == CUT_FLAG_STR)
         {
             if (val_str.len == 0)
-                return fp_error(CUT_FP_MISSING_VALUE, flag, val_str);
+                return fp_error(CUT_FP_MISSING_VALUE, flag);
             *(StringView *)flag.data = val_str;
             pos++;
         }
@@ -2129,7 +2131,7 @@ CutFPResult cut_fp_parse(CutFlagParser *fp, int argc, char **argv, SVList *out)
             }
             else
             {
-                return fp_error(CUT_FP_INVALID_VALUE, flag, val_str);
+                return fp_error(CUT_FP_INVALID_VALUE, flag);
             }
         }
 

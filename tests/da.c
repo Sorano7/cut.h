@@ -11,21 +11,21 @@ TEST(da_init_and_reserve_works)
     CUT_CHECK(il.data != NULL);
     CUT_CHECK(il.len == 0);
     CUT_CHECK(il.cap == DA_DEFAULT_CAP);
-    free(il.data);
+    da_free(&il);
 
     CharList cl;
     da_init(&cl);
     CUT_CHECK(cl.data != NULL);
     CUT_CHECK(cl.len == 0);
     CUT_CHECK(cl.cap == DA_DEFAULT_CAP);
-    free(cl.data);
+    da_free(&cl);
 
     IntListList ill;
     da_reserve(&ill, 1024);
     CUT_CHECK(ill.data != NULL);
     CUT_CHECK(ill.len == 0);
     CUT_CHECK(ill.cap == 1024);
-    free(ill.data);
+    da_free(&ill);
 }
 
 TEST(da_append_works)
@@ -47,6 +47,9 @@ TEST(da_append_works)
     CUT_CHECK(ill.data[0].data == il.data);
     CUT_CHECK(ill.data[0].len == il.len);
     CUT_CHECK(ill.data[0].cap == il.cap);
+
+    da_free(&il);
+    da_free(&ill);
 }
 
 TEST(da_appendn_works)
@@ -59,6 +62,8 @@ TEST(da_appendn_works)
 
     DA_FOR(&il, i)
         CUT_CHECK(il.data[i] == arr[i]);
+
+    da_free(&il);
 }
 
 TEST(da_reset_and_free_works)
@@ -99,4 +104,6 @@ TEST(da_map_works)
 
     DA_FOR(&il, i)
         CUT_CHECK(il.data[i] == arr[i]+2);
+
+    da_free(&il);
 }

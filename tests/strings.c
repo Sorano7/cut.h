@@ -37,6 +37,7 @@ TEST(string_insert_works)
     str_init_with(&s, "helo");
     str_insert_char(&s, 'l', 2);
     CHECK_EQ(s, "hello");
+    str_free(&s);
 }
 
 TEST(string_is_always_null_terminated)
